@@ -1,36 +1,73 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Artylott
 
-## Getting Started
+A search desk for the open art collections: one query reaches twenty-two museum,
+library and archive APIs at once, and the answers land on one sheet with the
+rights, the holding institution and a Chicago citation on every plate.
 
-First, run the development server:
+Built with Next.js 16 (App Router), Tailwind CSS v4, beUI components and Motion.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```
+npm install
+npm run dev      # http://localhost:3000
+npm run build && npm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Optional, for steadier service than the shared demo keys:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+cp .env.example .env.local
+# SMITHSONIAN_KEY=...
+# EUROPEANA_KEY=...
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## What is here
 
-## Learn More
+| Path | What it does |
+| --- | --- |
+| `/` | The front page: what Artylott is, the live shelf, the five rights states, and the limits. |
+| `/library` | The desk: search, filters, the interleaved sheet, the record panel, the plate viewer. |
+| `/library/saved` | Plates kept in this browser, with citation copy, a `.zip` set (images + manifest with sha-256 + citations), and a metadata export. |
+| `/library/recent` | Searches run on this device. |
+| `/library/sources` | Every live collection and every link-out, filterable. |
 
-To learn more about Next.js, take a look at the following resources:
+The app is a client-heavy dashboard over a small server layer:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `src/lib/art/adapters/*` — one adapter per collection. Each folds its API's
+  answer into the single `ArtItem` shape in `types.ts`.
+- `src/lib/art/aggregate.ts` — runs adapters in parallel, interleaves the
+  results round-robin, folds near-duplicates, and records what each source
+  answered.
+- `src/app/api/search` — the aggregation endpoint, with a 90-second cache.
+- `src/app/api/image`, `src/app/api/download` — an allowlisted relay for hosts
+  that refuse hotlinks or page downloads.
+- `src/lib/use-search.ts` — paging, dedupe, and a second attempt in the browser
+  for sources whose WAF refuses a server request.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Sources
 
-## Deploy on Vercel
+Searched live: the Met, Art Institute of Chicago, Cleveland Museum of Art, V&A,
+Rijksmuseum (Linked Art), SMK, Minneapolis Institute of Art, Princeton, Yale
+LUX, Science Museum Group, Library of Congress, Wellcome Collection, the
+Smithsonian, Internet Archive, Harvard Library, David Rumsey, Europeana, Japan
+Search, K-samsök, Openverse (Brooklyn, NYPL, Nordic, more), Flickr's open
+licences, and Wikimedia Commons.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+A further set — Getty, NGA, British Museum, Louvre, Tate, MoMA, Prado, Paris
+Musées, Gallica, NYPL, DigitalNZ, Trove, Finna, DDB, BHL, JSTOR and others —
+have no API a page may call or keep images behind a sign-in. The desk carries
+the query across and opens them in a new tab.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Rights
+
+Every source's statement is folded into one of five states: public domain, open
+licence, reuse with conditions, in copyright, or unclear. The sheet can be
+filtered to what is open to reuse or to the public domain only. The label is
+read mechanically from each record and is only as good as that metadata — the
+collection's own record has the final word.
+
+## Limits
+
+- Images stay with the institutions that hold them; Artylott hosts nothing.
+- Saved plates and history live in this browser's storage only. There is no account.
+- A search is sent, as typed, to every collection left switched on. Switch
+  collections off before searching a name that should not leave the machine.
