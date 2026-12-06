@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Wordmark } from "@/components/brand";
 import { ThemeSwitcher } from "@/components/theme-switcher";
+import { StarOnGitHub } from "@/components/github-star";
 import { LandingSearch } from "@/components/landing/search";
 import { LandingSections } from "@/components/landing/sections";
 import { DeskRecord, HeroPlates, ShowcaseSkeleton } from "@/components/landing/showcase";
@@ -27,15 +28,18 @@ export default function LandingPage() {
             <Link href="/library/sources" className="hover:text-foreground">
               Sources
             </Link>
-            <a href="#rights" className="hover:text-foreground">
+            <a href="#rights" className="hidden hover:text-foreground lg:inline">
               Rights
             </a>
-            <a href="#limits" className="hover:text-foreground">
+            <a href="#limits" className="hidden hover:text-foreground lg:inline">
               Limits
             </a>
           </nav>
           <div className="ml-auto flex items-center gap-2 sm:ml-0">
             <ThemeSwitcher />
+            <span className="hidden sm:block">
+              <StarOnGitHub />
+            </span>
             <Link
               href="/library"
               className="inline-flex h-9 items-center gap-2 border border-ink/70 bg-foreground px-3.5 text-[14px] font-medium text-background transition-colors hover:bg-[var(--stamp)]"

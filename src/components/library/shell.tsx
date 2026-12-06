@@ -32,6 +32,7 @@ import {
 } from "@/components/motion/animated-sidebar";
 import { CommandPalette, type CommandItem } from "@/components/motion/command-palette";
 import { ThemeSwitcher } from "@/components/theme-switcher";
+import { StarOnGitHub } from "@/components/github-star";
 import { Wordmark, Mark } from "@/components/brand";
 import { SettingsDrawer } from "@/components/library/settings-drawer";
 import { useLibrary } from "@/lib/store";
@@ -183,6 +184,7 @@ export function LibraryShell({ children }: { children: React.ReactNode }) {
             <p className="font-display text-[15px] font-medium tracking-[-0.01em]">{title}</p>
 
             <div className="ml-auto flex items-center gap-2">
+              <StarOnGitHub size="sm" />
               <ThemeSwitcher compact />
               <button
                 type="button"
